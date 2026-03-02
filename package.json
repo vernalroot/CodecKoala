@@ -1,0 +1,37 @@
+{
+  "name": "codeckoala",
+  "version": "0.1.0",
+  "description": "CodecKoala MVP",
+  "main": "out/main/main.js",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "electron-vite dev",
+    "dev:nosandbox": "mkdir -p /tmp/runtime /tmp/codeckoala-cache /tmp/codeckoala-userdata && XDG_RUNTIME_DIR=/tmp/runtime XDG_CACHE_HOME=/tmp/raycache ELECTRON_DISABLE_SANDBOX=1 CODECKOALA_DISABLE_SHM=1 CODECKOALA_DISABLE_GPU=1 CODECKOALA_DISK_CACHE_DIR=/tmp/codeckoala-cache CODECKOALA_USER_DATA_DIR=/tmp/codeckoala-userdata electron-vite dev",
+    "build": "electron-vite build",
+    "pack:linux": "electron-builder --linux AppImage",
+    "dist:linux": "npm run build && npm run pack:linux",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.15",
+    "@types/react": "^18.3.3",
+    "@types/react-dom": "^18.3.0",
+    "@typescript-eslint/eslint-plugin": "^7.18.0",
+    "@typescript-eslint/parser": "^7.18.0",
+    "@vitejs/plugin-react": "^4.3.1",
+    "electron": "^31.0.2",
+    "electron-builder": "^24.13.3",
+    "electron-vite": "^2.3.0",
+    "eslint": "^8.56.0",
+    "eslint-plugin-react": "^7.35.0",
+    "globals": "^15.9.0",
+    "typescript": "^5.5.4",
+    "vite": "^5.4.0"
+  }
+}

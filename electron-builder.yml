@@ -1,0 +1,17 @@
+appId: com.codeckoala.app
+productName: CodecKoala
+directories:
+  output: dist
+  buildResources: build
+files:
+  - from: out
+    to: out
+  - package.json
+asar: true
+linux:
+  target:
+    - AppImage
+  category: AudioVideo
+  executableName: ckoala
+  artifactName: ${productName}-${version}-${arch}.${ext}
+  icon: build/icon.png
