@@ -1,4 +1,4 @@
-import { BrowserWindow, dialog, ipcMain } from 'electron';
+import { BrowserWindow, dialog, ipcMain, shell } from 'electron';
 import { spawn } from 'child_process';
 import { CHANNELS, EVENTS } from './channels';
 import { fetchModels } from '../llm/openrouter';
@@ -8,10 +8,12 @@ import { validateArgs, injectOverwriteFlag } from '../ffmpeg/validateArgs';
 import { runFfmpeg, cancelFfmpeg, hasRunningJob } from '../ffmpeg/runJob';
 import { addHistoryEntry, loadHistory } from '../history/store';
 import { loadSettings, saveSettings } from '../util/settings';
+import { addPreview, buildPreview, releasePreview } from '../media/preview';
 import { runFFprobe } from '../media/ffprobe';
 import { existsSync } from 'fs';
 import { getRuntimeConfigStatus, saveOpenRouterSettings } from '../config/runtimeConfig';
 
+let lastExport = '';
 let mainWindow: BrowserWindow | null = null;
 let ipcHandlersRegistered = false;
 
@@ -72,7 +74,7 @@ export const registerIpcHandlers = (window: BrowserWindow) => {
       summaries,
       overwrite,
       onProgress: (progress) => {
-        mainWindow?.webContents.send(EVENTS.generationProgress, {
+        getDialogParent()?.webContents.send(EVENTS.generationProgress, {
           requestId,
           ...progress
         });
@@ -104,20 +106,36 @@ export const registerIpcHandlers = (window: BrowserWindow) => {
       return { ok: false, error: 'Validation blocked run.', validation };
     }
 
-    const args = injectOverwriteFlag(validation.sanitizedArgs, overwrite);
-
-    runFfmpeg(args, {
-      onLog: (line) => mainWindow?.webContents.send(EVENTS.ffmpegLog, line),
-      onExit: (code, signal) => {
-        mainWindow?.webContents.send(EVENTS.ffmpegStatus, {
-          code,
-          signal
-        });
-      }
+    if (validation.outputExists && payload.confirmOverwrite !== 'OVERWRITE') {
+      return { ok: false, error: 'Confirm replacement of the existing file first.' };
+    }
+    const args = injectOverwriteFlag(validation.sanitizedArgs, validation.outputExists && overwrite);
+    const started = Date.now();
+    lastExport = '';
+    return new Promise(resolve => {
+      runFfmpeg(args, {
+        onLog: line => getDialogParent()?.webContents.send(EVENTS.ffmpegLog, line),
+        onExit: (code, signal) => {
+          const canceled = signal === 'SIGINT' || signal === 'SIGKILL';
+          const ok = code === 0 && !canceled && existsSync(output);
+          if (ok) lastExport = output;
+          resolve({
+            ok, canceled, elapsed: (Date.now() - started) / 1000,
+            error: ok ? undefined : canceled ? 'Export canceled.' : 'FFmpeg could not export the file. Check the log for details.'
+          });
+        }
+      });
     });
-
-    return { ok: true };
   });
+
+  ipcMain.handle(CHANNELS.showExport, (_event, path: string) => {
+    if (!lastExport || path !== lastExport || !existsSync(lastExport)) return false;
+    shell.showItemInFolder(lastExport);
+    return true;
+  });
+
+  ipcMain.handle(CHANNELS.buildPreview, (_event, url: string) => buildPreview(url));
+  ipcMain.handle(CHANNELS.releasePreview, (_event, url: string) => releasePreview(url));
 
   ipcMain.handle(CHANNELS.cancelRun, async () => {
     const canceled = cancelFfmpeg();
@@ -156,7 +174,7 @@ export const registerIpcHandlers = (window: BrowserWindow) => {
   ipcMain.handle(CHANNELS.ffprobe, async (_event, path: string) => {
     try {
       const summary = await runFFprobe(path);
-      return { ok: true, summary };
+      return { ok: true, summary, url: addPreview(path, summary.size) };
     } catch (err: any) {
       return { ok: false, error: err?.message || 'ffprobe failed' };
     }

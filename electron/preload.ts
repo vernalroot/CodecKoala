@@ -1,7 +1,11 @@
-import { contextBridge, ipcRenderer } from 'electron';
+import { contextBridge, ipcRenderer, webUtils, type IpcRendererEvent } from 'electron';
 import { CHANNELS, EVENTS } from './ipc/channels';
 
 const api = {
+  pathForFile: (file: File) => webUtils.getPathForFile(file),
+  buildPreview: (url: string) => ipcRenderer.invoke(CHANNELS.buildPreview, url),
+  releasePreview: (url: string) => ipcRenderer.invoke(CHANNELS.releasePreview, url),
+  showExport: (path: string) => ipcRenderer.invoke(CHANNELS.showExport, path),
   selectInputs: () => ipcRenderer.invoke(CHANNELS.selectInputs),
   selectOutput: (defaultPath: string) => ipcRenderer.invoke(CHANNELS.selectOutput, defaultPath),
   getModels: () => ipcRenderer.invoke(CHANNELS.getModels),
@@ -20,16 +24,14 @@ const api = {
   checkBinaries: () => ipcRenderer.invoke(CHANNELS.checkBinaries),
   checkPath: (path: string) => ipcRenderer.invoke(CHANNELS.checkPath, path),
   onFfmpegLog: (callback: (line: string) => void) => {
-    ipcRenderer.on(EVENTS.ffmpegLog, (_event, line) => callback(line));
-    return () => ipcRenderer.removeAllListeners(EVENTS.ffmpegLog);
-  },
-  onFfmpegStatus: (callback: (payload: any) => void) => {
-    ipcRenderer.on(EVENTS.ffmpegStatus, (_event, payload) => callback(payload));
-    return () => ipcRenderer.removeAllListeners(EVENTS.ffmpegStatus);
+    const listener = (_event: IpcRendererEvent, line: string) => callback(line);
+    ipcRenderer.on(EVENTS.ffmpegLog, listener);
+    return () => ipcRenderer.off(EVENTS.ffmpegLog, listener);
   },
   onGenerationProgress: (callback: (payload: any) => void) => {
-    ipcRenderer.on(EVENTS.generationProgress, (_event, payload) => callback(payload));
-    return () => ipcRenderer.removeAllListeners(EVENTS.generationProgress);
+    const listener = (_event: IpcRendererEvent, payload: unknown) => callback(payload);
+    ipcRenderer.on(EVENTS.generationProgress, listener);
+    return () => ipcRenderer.off(EVENTS.generationProgress, listener);
   }
 };
 

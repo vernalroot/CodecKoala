@@ -4,9 +4,14 @@ directories:
   output: dist
   buildResources: build
 files:
-  - from: out
-    to: out
+  - from: out/main
+    to: out/main
+  - from: out/preload
+    to: out/preload
+  - from: out/renderer
+    to: out/renderer
   - package.json
+  - build/koala.png
 asar: true
 linux:
   target:
@@ -14,4 +19,4 @@ linux:
   category: AudioVideo
   executableName: ckoala
   artifactName: ${productName}-${version}-${arch}.${ext}
-  icon: build/icon.png
+  icon: build/koala.png

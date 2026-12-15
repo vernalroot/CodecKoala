@@ -7,7 +7,13 @@ The format is based on Keep a Changelog, and this project follows Semantic Versi
 ## [Unreleased]
 
 ### Added
-- Initialized the changelog for future releases.
+- Setup, Review and Export screens with a koala illustration, source player and comparison of requested export settings.
+- Playback of completed exports, file details, folder access and temporary playback copies for incompatible codecs.
+- Audio output formats and automated checks for the desktop workflow.
+
+### Changed
+- Settings, history, logs and command editing now open on demand.
+- Existing output files require explicit replacement confirmation, including when automatic export is enabled.
 
 ## [0.1.0] - 2026-03-02
 

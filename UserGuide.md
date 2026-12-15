@@ -1,171 +1,41 @@
-# CodecKoala User Guide
+# CodecKoala user guide
 
-CodecKoala helps you turn plain-English video/audio editing requests into safe `ffmpeg` commands, then run them for you.
+CodecKoala turns a plain-language request into a local FFmpeg export. You can inspect the command and see what will change before you run it.
 
-If you are new to tools like this, no problem. This guide walks you through everything step by step.
+## First launch
 
-## What This App Does
+Install FFmpeg and ffprobe. On Ubuntu or Pop!_OS, run `sudo apt install ffmpeg`. Start CodecKoala, click **Add API key**, paste your OpenRouter key and save. Use the gear in the upper right to change the key, select a model or enter a custom model ID. You can also choose a light or dark appearance.
 
-You can tell CodecKoala what you want, for example:
+The app saves the key and settings locally in its Electron user data directory. OpenRouter receives your request, the file paths and technical details such as duration and codecs. The media itself stays on your machine. Model usage can incur charges on your OpenRouter account.
 
-- "Trim the first 10 seconds off this video."
-- "Convert this file to MP4."
-- "Lower audio volume a little."
+## Setup
 
-CodecKoala will:
+1. Click **Choose files** or drop up to four local video or audio files into the window. Select a row to preview that file. To change the input order, drag a row or focus it and press Alt + Up or Alt + Down.
+2. Write your request or select a quick start. For example, try “Resize to 1080p using H.264 and keep the original audio.”
+3. Check **Save as** and **Format**. The suggested name adds `_export` to the first source name. Click **Change** to choose a different name or folder. CodecKoala remembers the last folder you chose. For an audio-only export, select an audio format such as MP3 and ask to extract the audio.
+4. Click **Review export**. CodecKoala asks the selected model for a command, checks it against the selected files, and can make up to two repair attempts.
 
-1. Build an `ffmpeg` command from your request.
-2. Check that the command is safe and matches the files you selected.
-3. Run the command and show logs/status.
+If the player cannot decode a format, **Create preview** asks FFmpeg to make a temporary playback copy. This can take time and disk space for large files. The export always uses the original media.
 
-## First-Time Setup
+## Review
 
-### 1. Install ffmpeg and ffprobe
+Check the request, comparison and destination. **Automatic** means FFmpeg chooses a setting. **See command** means the exact result depends on filters, mapping or multiple inputs. Use **View command** to read the explanation, inspect diagnostic details, copy the command or edit it. **Validate & save** checks edits before applying them.
 
-CodecKoala needs `ffmpeg` and `ffprobe` installed on your computer.
+**Back** and **Edit** return to setup. Changing the files or destination also requires a fresh review. Click **Export video** or **Export audio** to run the reviewed command.
 
-On Ubuntu/Pop!_OS:
+To replace an existing destination, enable replacement during setup, then type `OVERWRITE` when prompted. The app blocks selecting a source as its own output. Prefer a new filename if you want to keep both versions.
 
-```bash
-sudo apt update
-sudo apt install ffmpeg
-```
+In Settings you can opt into automatic export for the current session. The action then reads **Generate & export**. Warnings and existing destinations still require review.
 
-### 2. Get an OpenRouter API key
+## Export
 
-CodecKoala uses OpenRouter to generate commands from your text request.
+While FFmpeg runs you can see elapsed time, open **View log**, or cancel. A canceled export can leave a partial file. Check it before retrying. When the job finishes, play the result, check the duration and file size, or select **Open folder**. Choose **New export** to start again.
 
-1. Create/sign in to an OpenRouter account.
-2. Create an API key.
-3. Keep it ready for the app.
-
-### 3. Start CodecKoala
-
-Open the app. On first launch, you should see API key/setup prompts.
-
-### 4. Enter your API key
-
-In the app settings/setup area:
-
-1. Paste your OpenRouter API key.
-2. (Optional) choose a default model.
-3. Save.
-
-CodecKoala stores these settings locally in the app. You only need to do this once unless your key or preferred model changes.
-
-## How To Use CodecKoala
-
-### Step 1: Add input files
-
-- Click to select one or more input media files.
-- You can also drag and drop files into the app.
-
-### Step 2: Choose output file
-
-- Pick where the new file should be saved.
-- Confirm the output filename and extension (like `.mp4`).
-- If the file already exists, enable Overwrite only if you want CodecKoala to replace it after confirmation.
-
-Tip: Keep output in a folder you can easily find later.
-
-### Step 3: Write your request
-
-In the prompt box, type what you want in normal language.
-
-Good examples:
-
-- "Convert this MOV to MP4 using H.264."
-- "Resize this video to 1080p."
-- "Extract audio from this video into MP3."
-
-Try to be specific but simple.
-
-### Step 4: Pick model (or use default)
-
-- If you already set a default model, you can usually leave this alone.
-- If needed, choose another model from the list.
-
-### Step 5: Generate command
-
-- Click generate.
-- CodecKoala creates a command and checks it.
-
-If validation blocks the command, the app will tell you why.
-
-### Step 6: Review and run
-
-- Review the generated command/explanation.
-- Click run to start processing.
-- Watch progress in the logs panel.
-- If overwrite is enabled and the destination already exists, type `OVERWRITE` when prompted.
-
-### Step 7: Check result
-
-When finished, open your output folder and verify the file plays correctly. You can also review previous jobs in the History panel.
+**History** shows the last 100 local jobs and failed attempts. Expand an entry for its request, files, model, command and available diagnostics. These details can include private filenames or text from your request.
 
 ## Troubleshooting
 
-### "ffmpeg or ffprobe not found"
-
-Cause: ffmpeg is not installed (or not available in PATH).
-
-Fix:
-
-1. Install ffmpeg (see setup step 1).
-2. Close and reopen the app.
-
-### "Missing API key" or models not loading
-
-Cause: OpenRouter key is missing/invalid.
-
-Fix:
-
-1. Open settings.
-2. Re-enter API key and save.
-3. Confirm your default model if you use one.
-4. Try loading models again.
-
-### "Validation blocked run"
-
-Cause: Generated command did not pass safety checks.
-
-Fix:
-
-1. Make sure selected input/output files are correct.
-2. Rewrite your request more clearly (for example, avoid asking for streams/URLs/pipes).
-3. Generate again.
-
-### Output file already exists
-
-Cause: The output path already has a file with that name.
-
-Fix options:
-
-1. Turn on overwrite in the app, or
-2. Pick a different output filename.
-
-### Job fails during run
-
-Possible causes:
-
-- Unsupported media format
-- Invalid combination of requested settings
-- Corrupted input file
-
-What to try:
-
-1. Use a simpler request first (example: plain conversion).
-2. Test with a different input file.
-3. Check logs panel for error text.
-
-## Best Practices
-
-- Start with simple prompts, then make them more detailed.
-- Use clear output names like `myvideo_1080p.mp4`.
-- Keep originals untouched by saving outputs to new filenames.
-- Run one job at a time.
-- Rotate and replace your OpenRouter key if you think it was ever exposed.
-
-## Quick Safety Note
-
-CodecKoala is designed to run validated commands and block risky patterns, but you should still review outputs and keep backups of important files.
+- If **Review export** is disabled, check the input files, request, destination, selected model, API key and FFmpeg installation.
+- If the model list fails to load, check your key and connection or enter a model ID in Settings.
+- If validation fails, review the reason and choose a single local destination. Remote streams, pipes and multi-file outputs are unsupported.
+- If FFmpeg fails, open **View log** and check that your chosen codecs are compatible with the output container.

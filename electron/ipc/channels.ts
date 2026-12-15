@@ -11,6 +11,9 @@ export const CHANNELS = {
   setSettings: 'ckoala:set-settings',
   getConfigStatus: 'ckoala:get-config-status',
   saveOpenRouterSettings: 'ckoala:save-openrouter-settings',
+  buildPreview: 'ckoala:build-preview',
+  releasePreview: 'ckoala:release-preview',
+  showExport: 'ckoala:show-export',
   ffprobe: 'ckoala:ffprobe',
   addHistory: 'ckoala:add-history',
   checkBinaries: 'ckoala:check-binaries',
@@ -19,6 +22,5 @@ export const CHANNELS = {
 
 export const EVENTS = {
   ffmpegLog: 'ckoala:ffmpeg-log',
-  ffmpegStatus: 'ckoala:ffmpeg-status',
   generationProgress: 'ckoala:generation-progress'
 } as const;

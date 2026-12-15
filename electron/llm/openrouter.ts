@@ -30,7 +30,7 @@ export const fetchModels = async (): Promise<OpenRouterModel[]> => {
     throw new Error(`OpenRouter models request failed: ${resp.status}`);
   }
   const json = await resp.json();
-  const data = Array.isArray(json.data) ? json.data : [];
+  const data: OpenRouterModel[] = Array.isArray(json.data) ? json.data : [];
   cachedModels = data.map((item: any) => ({
     id: item.id,
     name: item.name,

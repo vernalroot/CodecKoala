@@ -14,8 +14,9 @@
 2. Renderer calls main process via preload API (`window.ckoala`).
 3. Main process generates command through OpenRouter with repair attempts.
 4. Main process parses and validates generated command against selected files and safety rules.
-5. If valid, main process runs `ffmpeg` and streams logs/status back to renderer.
-6. Renderer updates preview/logs/history UI.
+5. Review reads the sanitized arguments to compare the first input with the proposed output. Manual changes must validate before they can replace the reviewed command.
+6. The main process revalidates the command at execution time, checks overwrite confirmation and runs `ffmpeg`. Logs stream over IPC. The invocation resolves on exit with the job result and elapsed time.
+7. After success the renderer probes the output for playback and the receipt. The renderer writes history from the job that was submitted.
 
 ## Main directories
 
@@ -24,7 +25,8 @@
 - `electron/ipc/`: IPC channels and handlers
 - `electron/llm/`: prompt construction and OpenRouter calls
 - `electron/ffmpeg/`: command parsing, validation, and execution
-- `electron/media/ffprobe.ts`: media summary extraction
+- `electron/media/ffprobe.ts` extracts media summaries.
+- `electron/media/preview.ts` serves local media with byte ranges through opaque playback URLs. For incompatible codecs a user can request a temporary H.264/AAC copy. Removing the file, starting a new export or closing the window releases the preview.
 - `electron/history/store.ts`: history persistence
 - `electron/util/settings.ts`: settings persistence
 - `src/renderer/`: React UI and components

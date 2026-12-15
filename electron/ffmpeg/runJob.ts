@@ -21,6 +21,8 @@ export const runFfmpeg = (args: string[], callbacks: RunCallbacks) => {
     if (finished) return;
     finished = true;
     if (killTimer) {
+      // FFmpeg can handle SIGINT itself and exit with code 255 and no signal.
+      signal ??= 'SIGINT';
       clearTimeout(killTimer);
       killTimer = null;
     }
@@ -30,8 +32,8 @@ export const runFfmpeg = (args: string[], callbacks: RunCallbacks) => {
 
   proc.stderr.setEncoding('utf-8');
   proc.stderr.on('data', (chunk) => {
-    const text = chunk.toString();
-    const lines = text.split(/\r?\n/).filter((line) => line.length > 0);
+    const text = String(chunk);
+    const lines = text.split(/[\r\n]+/).filter((line) => line.length > 0);
     lines.forEach((line) => callbacks.onLog(line));
   });
 
@@ -50,6 +52,7 @@ export const runFfmpeg = (args: string[], callbacks: RunCallbacks) => {
 export const cancelFfmpeg = () => {
   if (!currentProcess) return false;
 
+  if (killTimer) return true;
   currentProcess.kill('SIGINT');
   killTimer = setTimeout(() => {
     if (currentProcess) currentProcess.kill('SIGKILL');

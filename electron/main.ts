@@ -1,8 +1,15 @@
-import { app, BrowserWindow } from 'electron';
+import { app, BrowserWindow, protocol } from 'electron';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import './config/env';
+import { clearPreviews, registerPreviewProtocol } from './media/preview';
+import { cancelFfmpeg } from './ffmpeg/runJob';
 import { registerIpcHandlers } from './ipc';
+
+protocol.registerSchemesAsPrivileged([{
+  scheme: 'koala-media',
+  privileges: { standard: true, secure: true, stream: true }
+}]);
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const env = process.env;
@@ -35,9 +42,11 @@ const createWindow = () => {
   const win = new BrowserWindow({
     width: 1440,
     height: 830,
-    minWidth: 1200,
-    minHeight: 760,
-    backgroundColor: '#0f0f12',
+    minWidth: 940,
+    minHeight: 620,
+    autoHideMenuBar: true,
+    icon: join(app.getAppPath(), 'build/koala.png'),
+    backgroundColor: '#191c20',
     webPreferences: {
       contextIsolation: true,
       nodeIntegration: false,
@@ -48,15 +57,24 @@ const createWindow = () => {
   const devUrl = process.env.ELECTRON_RENDERER_URL || process.env.VITE_DEV_SERVER_URL;
   if (devUrl) {
     win.loadURL(devUrl);
-    win.webContents.openDevTools({ mode: 'detach' });
   } else {
     win.loadFile(join(__dirname, '../renderer/index.html'));
   }
 
+  win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  win.webContents.on('will-navigate', event => event.preventDefault());
+  win.webContents.on('did-start-navigation', (_event, _url, sameDocument, mainFrame) => {
+    if (mainFrame && !sameDocument) clearPreviews();
+  });
+  win.on('closed', () => {
+    cancelFfmpeg();
+    clearPreviews();
+  });
   registerIpcHandlers(win);
 };
 
 app.whenReady().then(() => {
+  registerPreviewProtocol();
   createWindow();
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();

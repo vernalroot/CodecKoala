@@ -5,7 +5,9 @@ import parser from '@typescript-eslint/parser';
 import globals from 'globals';
 
 export default [
+  { ignores: ['out/**', 'dist/**', 'release/**'] },
   js.configs.recommended,
+  { files: ['tests/**/*.{mjs,ts}'], languageOptions: { globals: { ...globals.node, ...globals.browser } } },
   {
     files: ['**/*.ts', '**/*.tsx'],
     languageOptions: {

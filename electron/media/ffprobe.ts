@@ -1,14 +1,20 @@
 import { spawn } from 'child_process';
+import { stat } from 'node:fs/promises';
+import { isAbsolute } from 'node:path';
 
 export type FFProbeSummary = {
   duration?: number;
+  size: number;
   video: { codec: string; width?: number; height?: number; fps?: string }[];
   audio: { codec: string; sampleRate?: number; channels?: number }[];
 };
 
 export const runFFprobe = async (path: string): Promise<FFProbeSummary> => {
+  if (!isAbsolute(path)) throw new Error('Select a local media file.');
+  const info = await stat(path);
+  if (!info.isFile()) throw new Error('Choose a media file rather than a folder.');
   return new Promise((resolve, reject) => {
-    const args = ['-v', 'error', '-print_format', 'json', '-show_streams', '-show_format', path];
+    const args = ['-v', 'error', '-protocol_whitelist', 'file', '-print_format', 'json', '-show_streams', '-show_format', path];
     const proc = spawn('ffprobe', args, { shell: false });
     let settled = false;
 
@@ -52,13 +58,14 @@ export const runFFprobe = async (path: string): Promise<FFProbeSummary> => {
         const format = json.format || {};
 
         const summary: FFProbeSummary = {
-          duration: format.duration ? Number(format.duration) : undefined,
+          size: info.size,
+          duration: Number(format.duration) || undefined,
           video: [],
           audio: []
         };
 
         streams.forEach((stream: any) => {
-          if (stream.codec_type === 'video') {
+          if (stream.codec_type === 'video' && !stream.disposition?.attached_pic) {
             summary.video.push({
               codec: stream.codec_name || 'unknown',
               width: stream.width,
@@ -75,6 +82,10 @@ export const runFFprobe = async (path: string): Promise<FFProbeSummary> => {
           }
         });
 
+        if (!summary.video.length && !summary.audio.length) {
+          rejectOnce(new Error('No video or audio streams found.'));
+          return;
+        }
         resolveOnce(summary);
       } catch (err) {
         rejectOnce(err);

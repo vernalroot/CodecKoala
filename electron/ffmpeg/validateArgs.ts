@@ -23,6 +23,12 @@ const valueOptions = new Set([
   '-af',
   '-filter_complex',
   '-r',
+  '-s',
+  '-s:v',
+  '-vcodec',
+  '-acodec',
+  '-ar',
+  '-ac',
   '-t',
   '-ss',
   '-to',
@@ -43,6 +49,8 @@ export const validateArgs = (args: string[], inputs: string[], output: string, o
   const warnings: string[] = [];
   const sanitizedArgs = stripOverwrite(args);
 
+  if (!inputs.length || !output) reasons.push('Choose input and output files.');
+  if (inputs.includes(output)) reasons.push('Choose a different output to protect your source file.');
   const inputSet = new Set(inputs);
   const inputIndexes: number[] = [];
 
