@@ -1,101 +1,90 @@
-# CodecKoala
+<p align="center">
+  <img src="./src/renderer/assets/koala.png" width="300" alt="The CodecKoala mascot holding a filmstrip in front of mountain peaks">
+</p>
 
-CodecKoala is a desktop app for editing video and audio with plain-language requests. Preview up to four sources, review the proposed changes and export locally with FFmpeg.
+<h1 align="center">CodecKoala</h1>
 
-**Setup** lets you choose files, describe the edit and pick a destination. **Review** compares the source with the generated command and lets you inspect or edit it. **Export** shows the running job, its log and the finished file.
+<p align="center">
+  Describe a video or audio edit in plain English. Review the FFmpeg command and export on your computer.
+</p>
 
-OpenRouter receives the request, paths and media metadata for command generation. Media and playback previews stay on your computer.
+<p align="center">
+  <strong><a href="https://github.com/vernalroot/CodecKoala/releases/latest/download/CodecKoala-x86_64.AppImage">Download the latest Linux AppImage (x86_64)</a></strong>
+  · <a href="https://github.com/vernalroot/CodecKoala/releases/latest">Release notes</a>
+  · <a href="./UserGuide.md">User guide</a>
+</p>
 
-Developer and contributor docs live in [`DEVELOPER_DOCS/`](./DEVELOPER_DOCS/README.md).
-End-user guidance lives in [`UserGuide.md`](./UserGuide.md).
-Release history lives in [`CHANGELOG.md`](./CHANGELOG.md).
+## From a request to a finished file
 
-## Requirements
+### 1. Set up your edit
 
-- Node.js 20+ and npm
-- `ffmpeg` and `ffprobe` available in your PATH
-- OpenRouter API key
+Drop in up to four files, choose a destination and describe what you want. For example, “Convert to a 1080p MP4 using H.264 and keep the original audio.”
 
-## Setup
+![Setup screen with a media drop zone, request field, quick starts and output format](./docs/screenshots/setup.png)
 
-1. Install dependencies
+### 2. Review the changes
 
-```bash
-npm install
-```
+Preview the source and compare the proposed format, resolution and codecs. In this example, the video goes from 4K to 1080p and the AAC audio is copied without re-encoding. Select **View command** to inspect or edit the validated FFmpeg command.
 
-2. For local development, create a `.env` file in the project root from `.env.example`:
+![Review screen comparing a 4K MOV with a 1080p MP4, with the original AAC track preserved](./docs/screenshots/review.png)
 
-```bash
-OPENROUTER_API_KEY=your_key_here
-OPENROUTER_DEFAULT_MODEL=your_preferred_model_id
-VIBEFFMPEG_TIMEOUT_MS=30000
-```
+### 3. Export and play
 
-3. Run the app
+Follow the FFmpeg log while the export runs. When it finishes, play the result, check its size or open the folder where you saved it.
 
-```bash
-npm run dev
-```
+![Export screen showing playback of the finished alpine lake video, its duration, file size and destination](./docs/screenshots/export.png)
 
-## Build
+## Run on Linux
 
-```bash
-npm run build
-```
-
-## Linux AppImage (Pop!_OS / Ubuntu-style)
-
-### End-user prerequisites
-
-Install FFmpeg once:
+You’ll need a 64-bit x86 Linux system, `ffmpeg` and `ffprobe` on your PATH, and an OpenRouter API key. On Ubuntu or Pop!_OS, install both media tools with the FFmpeg package.
 
 ```bash
 sudo apt update
 sudo apt install ffmpeg
 ```
 
-### Run the packaged app
-
-1. Download the `.AppImage` release file.
-2. Make it executable (one time):
+[Download the AppImage](https://github.com/vernalroot/CodecKoala/releases/latest/download/CodecKoala-x86_64.AppImage), then run these commands in your download folder.
 
 ```bash
-chmod +x CodecKoala-*.AppImage
+chmod +x CodecKoala-x86_64.AppImage
+./CodecKoala-x86_64.AppImage
 ```
 
-3. Double-click it in your file manager, or run it from a terminal.
-4. On first launch, choose **Add API key** to configure OpenRouter.
+On first launch, choose **Add API key**. You can change the key or select a model in **Settings**. Model usage may incur charges on your OpenRouter account.
 
-### Build an AppImage (developer)
+## What stays local
+
+FFmpeg runs on your computer. Your media files and playback previews stay there. CodecKoala sends your request, file paths and media metadata to OpenRouter to generate the command.
+
+Settings and history are stored in Electron’s `userData` directory. The main process reads the API key from settings or the environment and runs FFmpeg with an argument array and `shell: false`. CodecKoala validates the command before running it and asks for confirmation before replacing an existing file.
+
+## Develop locally
+
+Install Node.js 20 or newer, npm and FFmpeg. From the repository root, run the following commands.
 
 ```bash
-npm install
-npm run dist:linux
+npm ci
+npm run dev
 ```
 
-The AppImage will be created in `dist/`.
+You can configure OpenRouter in the app or copy [`.env.example`](./.env.example) to `.env` for development. Keep your real key out of Git.
 
-## Notes
+```dotenv
+OPENROUTER_API_KEY=your_key_here
+OPENROUTER_DEFAULT_MODEL=your_preferred_model_id
+VIBEFFMPEG_TIMEOUT_MS=30000
+```
 
-- OpenRouter models list endpoint: `https://openrouter.ai/api/v1/models`
-- OpenRouter chat completions endpoint: `https://openrouter.ai/api/v1/chat/completions`
-- Settings and history are stored in the app's Electron `userData` directory.
-- The repository includes [`.env.example`](./.env.example) as a template; keep your real `.env` out of Git.
+| Command | Purpose |
+| --- | --- |
+| `npm run build` | Build the Electron app and React interface |
+| `npm run dist:linux` | Build and package `dist/CodecKoala-x86_64.AppImage` |
+| `npm run pack:linux` | Package a previously built app |
+| `npm run lint` | Run ESLint |
+| `npm run typecheck` | Check TypeScript across the app and unit tests |
+| `npm test` | Test media details, playback ranges and command validation |
+| `npm run test:desktop` | Build and test the Electron workflow with real FFmpeg exports and simulated OpenRouter responses |
 
-## Scripts
+Run the desktop test on an isolated graphical display. It uses a temporary profile and requires FFmpeg with libx264, AAC, ProRes and libmp3lame support.
 
-- `npm run dev` starts Vite + Electron
-- `npm run build` builds renderer + main
-- `npm run pack:linux` packages an AppImage from an existing build
-- `npm run dist:linux` builds and packages a Linux AppImage
-- `npm run lint` runs ESLint
-- `npm run typecheck` checks the renderer, main process and unit tests
-- `npm test` runs the media, playback range and validation tests
-- `npm run test:desktop` builds the app and runs an Electron workflow test on a graphical display. This uses a temporary profile, simulated OpenRouter responses and real FFmpeg exports. Use an isolated test display. The local FFmpeg build needs libx264, AAC, ProRes and libmp3lame support.
-
-## Security
-
-- API key handling stays in the main process and can come from `.env` or in-app settings.
-- Renderer never receives the raw API key.
-- ffmpeg is spawned with `shell: false` and args array.
+[Developer documentation](./DEVELOPER_DOCS/README.md) · [Contributing](./DEVELOPER_DOCS/CONTRIBUTING.md) · [Changelog](./CHANGELOG.md) · [License](./LICENSE)

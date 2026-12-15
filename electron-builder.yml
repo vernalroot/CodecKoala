@@ -18,5 +18,5 @@ linux:
     - AppImage
   category: AudioVideo
   executableName: ckoala
-  artifactName: ${productName}-${version}-${arch}.${ext}
+  artifactName: ${productName}-${arch}.${ext}
   icon: build/koala.png

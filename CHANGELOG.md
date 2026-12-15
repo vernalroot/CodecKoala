@@ -6,6 +6,8 @@ The format is based on Keep a Changelog, and this project follows Semantic Versi
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-15
+
 ### Added
 - Setup, Review and Export screens with a koala illustration, source player and comparison of requested export settings.
 - Playback of completed exports, file details, folder access and temporary playback copies for incompatible codecs.
